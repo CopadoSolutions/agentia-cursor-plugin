@@ -50,6 +50,8 @@ agentia testing job runs logs <build-id> --project <project-id> --job <job-id> -
 
 `testing job` is the single namespace for test definitions and their runs. Commands directly under `job` take a job ID; `job runs get|logs|abort` take a build/run ID plus `--job`. On `testing job create` and `testing job update`, `--[no-]show-video-params` (`showVideoParams` in the API/MCP) enables or disables Video Streaming and Recording capabilities when running the test job. The older `testing create|update|status|logs|run`, `testing test ...`, `testing build ...`, and `testing job files|upload|download` forms are deprecated aliases that still execute but warn when used: `create` maps to `job create`, `update` to `job files upload` (file operations, not `job update`), `status`, `build list`, and `build latest` to `job runs list`, `build get` to `job runs get`, and `build search|logs|abort` to `job runs search|logs|abort`.
 
+`testing variable --type` accepts `clp`, `dataset`, or `secret`. Without `--type`, `variable list` returns secret and clp variables; pass `--type dataset` for datasets. Internal CRT `config` variables are hidden: `list` omits them, and `get`, `update`, and `delete` report them as not found.
+
 ## Execution And Builds
 
 - Runs wait for terminal build data and exit non-zero unless the final status is `succeeded`. Use `--no-wait` to return the queued run record instead.
@@ -91,6 +93,7 @@ For deep browser-testing guidance, load:
 ## Secret Inputs And Redaction
 
 - Prefer `--value-stdin`/`--value-file` for variable values.
+- `testing variable create` and the MCP variable create tool require a value: pass exactly one of `--value`, `--value-file`, or `--value-stdin` (MCP: `value`).
 - Prefer `--git-password-stdin`/`--git-password-file` or a CRT domain credential for Git authentication.
 - Sensitive variable and user-parameter values must remain redacted in human, JSON, MCP, debug, and error output.
 - Validate local paths, remote paths, and Git refs before mutation.
