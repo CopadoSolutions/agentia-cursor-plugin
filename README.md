@@ -8,7 +8,7 @@ Agentia teaches Cursor how to operate Copado from your machine with the Agentia 
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `agentia-cicd`     | Copado CICD: user stories, commits, cloud commit and promote, local quality gates, publish and submit, promotions and merge conflicts, job executions, Functions, Job Templates, extensions, environments, credentials, pipelines, Slack notifications, release data templates; Org Intelligence (read Salesforce metadata in a sandbox or developer org); Copado metadata dependency list |
 | `agentia-adv`      | Copado Pipelines Advanced: organizations, deployments, components, and deployment jobs                                                                                                                                              |
-| `agentia-testing`  | Copado Robotic Testing: projects, robots, jobs, builds, schedules, data tables, variables, browser testing, Robot Framework runs, and QWeb and QForce keyword guidance                                                              |
+| `agentia-testing`  | Agentia Testing: projects, robots, jobs, builds, schedules, data tables, variables, browser testing, Robot Framework runs, and QWeb and QForce keyword guidance                                                              |
 | `agentia-ai`       | Copado AI agents and the interactive help agent: Plan, Build, Test, Release, Operate, Knowledge, and orchestrate, with workspace, user story, and Salesforce org context                                                            |
 
 The skills tell Cursor which Agentia commands to run, in what order, and which IDs to read first. You still install and authenticate the Agentia CLI yourself.
@@ -21,7 +21,7 @@ When a skill applies, Cursor runs `agentia` commands on your machine through its
 
 - The Copado CICD gateway for your region, for `agentia cicd` commands, including Org Intelligence (`agentia cicd metadata`)
 - Copado Pipelines Advanced, for `agentia adv` commands
-- Copado Robotic Testing, for `agentia testing` commands
+- Agentia Testing, for `agentia testing` commands
 - Copado AI, for `agentia ai` commands and `agentia help-agent` (the help agent signs in with your CICD credentials, not your AI credentials)
 
 The skills tell Cursor to read records before changing them, to use `--json` for results it parses, to confirm the target and your intent before destructive actions such as deletes or cancelling jobs, and never to print API keys, personal access tokens, or other secrets.
@@ -30,7 +30,7 @@ If Agentia MCP tools are already available in your Cursor session, the skills pr
 
 ## Requirements
 
-- A Copado account with access to the products you want to use: CICD, Pipelines Advanced, Robotic Testing, or AI
+- A Copado account with access to the products you want to use: CICD, Pipelines Advanced, Agentia Testing, or AI
 - Node.js 22.22.2 or later, and npm
 - The Agentia CLI, installed and authenticated. The plugin version matches the CLI release its skills were taken from, so use that CLI version or later.
 
@@ -53,7 +53,7 @@ The plugin replaces `agentia setup skills create --target cursor`. If you alread
 ## Troubleshooting
 
 - **Cursor says `agentia` is not found.** Install the CLI as shown above and make sure the npm global bin folder is on your `PATH`.
-- **Commands fail with an authentication error.** To see which credential is missing, run `agentia auth get --cicd --json` (CICD and the help agent), `agentia auth get --crt --json` (Robotic Testing), `agentia auth get --ai --json` (AI agents), or `agentia adv auth status --json` (Pipelines Advanced). Then set it with `agentia auth set`.
+- **Commands fail with an authentication error.** To see which credential is missing, run `agentia auth get --cicd --json` (CICD and the help agent), `agentia auth get --crt --json` (Agentia Testing), `agentia auth get --ai --json` (AI agents), or `agentia adv auth status --json` (Pipelines Advanced). Then set it with `agentia auth set`.
 - **A skill does not load.** Open **Customize**, confirm **Agentia** is installed, and reload the window. Mention Copado or Agentia in your request so Cursor picks the right skill.
 - **The CLI warns that an update is available.** Run `agentia update`, then update the plugin from **Customize**. The CLI may suggest `agentia setup skills update`. You only need that for projects that use CLI-managed skills, not for this plugin.
 

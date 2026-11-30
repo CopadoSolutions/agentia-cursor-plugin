@@ -1,7 +1,7 @@
 {
   "name": "agentia",
   "version": "1.17.0",
-  "description": "Copado CICD, Pipelines Advanced, Robotic Testing, and AI skills for Cursor.",
+  "description": "Copado CICD, Pipelines Advanced, Agentia Testing, and AI skills for Cursor.",
   "author": {
     "name": "Copado Solutions",
     "url": "https://www.copado.com"
@@ -17,8 +17,7 @@
     "salesforce",
     "salesforce devops",
     "testing",
-    "robotic testing",
-    "mcp server",
+    "agentia testing",
     "release management"
   ]
 }
