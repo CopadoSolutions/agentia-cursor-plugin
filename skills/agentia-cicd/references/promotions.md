@@ -20,11 +20,11 @@ Prefer `cloud promote` when the user talks about a story. Prefer `promotion run`
 | --- | --- | --- |
 | `promotion list` | Find promotions | Filter by `--work-id`, status, project, pipeline, source/destination environment, or back-promotion flags. |
 | `promotion status ID` | Actionable run status | Prefer when the user asks "promotion status", what is running, or what is blocking. Includes user stories, current job step, queue, and Manual Task action-needed. MCP: `agentia_promotion_status`. |
-| `promotion get ID` | Inspect one promotion record | Read this before running, resuming, or resolving conflicts. Does not load job steps; use `promotion status` for blockers. |
+| `promotion get ID` | Inspect one promotion record | Read this before running, resuming, or resolving conflicts. Does not load job steps; use `promotion status` for blockers. `openPullRequest.url` is the pull request creation link; `--pull-requests` adds `pullRequests` and `pullRequestsApproved`. |
 | `promotion metadata query` | Promoted metadata inventory / provenance / override risk | CICD Gateway promoted-metadata dataset. Prefer over SOQL. MCP: `agentia_promotion_metadata`. Details: [promotion-metadata.md](promotion-metadata.md). |
 | `promotion metadata schema` | Dataset fields/filters | Call before inventing filter names. MCP: `agentia_promotion_metadata_schema`. |
 | `promotion run ID` | Preflight and submit a run | Requires `--operation merge` or `--operation merge_and_deploy` unless `--resume` is used. |
-| `promotion open ID` | Open in browser | CLI-only navigation helper. |
+| `promotion open ID` | Open in browser | CLI-only navigation helper. `--pull-request` opens the Git provider PR creation page. |
 | `cloud promote [ID]` | Story-centric promote | Default runs promote-only through the Story's Promotion. Use `--validate` for validation, `--ready-to-promote` to set the Story ready flag, and `--deploy` to set Story promote-and-deploy and follow generated jobs. Use `--promotion-id` only for direct promote-only/validate disambiguation. JSON/MCP return `createdPromotion` when auto-created. |
 | `promotion job-step update ID` | Update a manual task step | Requires `-p` / `--promotion`. Set `--status`, assignee, or task text. MCP: `agentia_promotion_job_step_update`. |
 
