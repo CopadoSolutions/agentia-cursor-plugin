@@ -15,6 +15,7 @@ Use this reference for Copado CICD JobExecution commands under `agentia cicd job
 | `job log get ID` | Read execution logs | Use `--step <step-id>` when a specific step is needed. |
 | `job result-file list RESULT_ID` | Discover files linked to a job-step Result | Human table includes FILE ID (`fileId`, 068); JSON returns `fileId` and `contentDocumentId`. |
 | `job result-file get RESULT_ID --file-id FILE_ID` | Retrieve one Result-linked file | Pass `fileId` from list (068). A ContentDocument id (069) is resolved via list before download. |
+| `job apex-test-result get RESULT_ID` | Get structured Apex test result viewer | Use Result Id from `work get --test-result` (`resultId`). MCP: `agentia_job_apex_test_result_get`. |
 | `job run ID` | Run all steps | Use `--restart` only when the user asks to restart from the beginning. |
 | `job resume ID` | Resume outstanding steps | Good after a paused or partially completed job. |
 | `job pause ID` | Pause/cancel resumably | Confirm intent before interrupting active work. |

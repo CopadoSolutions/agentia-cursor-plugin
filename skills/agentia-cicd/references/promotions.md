@@ -9,7 +9,7 @@ Use this reference for `agentia cicd promotion ...`, `agentia cicd promotion con
 | Command | Starts From | Use When |
 | --- | --- | --- |
 | `agentia cicd promotion run <promotion-id>` | Promotion ID | You already know the Promotion record and want explicit merge or merge-and-deploy control. |
-| `agentia cicd cloud promote [story-id]` | User Story | Resolve the story's Promotion before running; creates a forward Draft promotion and adds the story when none exists. |
+| `agentia cicd cloud promote [story-id]` | User Story | Resolve or create the story's Promotion for promote-only/validate flows; Story-level flags can mark ready-to-promote or promote-and-deploy. |
 | `agentia cicd work submit --done` | Active User Story branch | The story is approved and should move to the next stage (Copado UI Submit promote). |
 
 Prefer `cloud promote` when the user talks about a story. Prefer `promotion run` when the user provides a Promotion ID.
@@ -25,7 +25,7 @@ Prefer `cloud promote` when the user talks about a story. Prefer `promotion run`
 | `promotion metadata schema` | Dataset fields/filters | Call before inventing filter names. MCP: `agentia_promotion_metadata_schema`. |
 | `promotion run ID` | Preflight and submit a run | Requires `--operation merge` or `--operation merge_and_deploy` unless `--resume` is used. |
 | `promotion open ID` | Open in browser | CLI-only navigation helper. |
-| `cloud promote [ID]` | Story-centric run | Use `--deploy` for merge and deploy; use `--promotion-id` if the story has multiple promotions (explicit ID is used as is and never creates one). JSON/MCP return `createdPromotion` when auto-created. |
+| `cloud promote [ID]` | Story-centric promote | Default runs promote-only through the Story's Promotion. Use `--validate` for validation, `--ready-to-promote` to set the Story ready flag, and `--deploy` to set Story promote-and-deploy and follow generated jobs. Use `--promotion-id` only for direct promote-only/validate disambiguation. JSON/MCP return `createdPromotion` when auto-created. |
 | `promotion job-step update ID` | Update a manual task step | Requires `-p` / `--promotion`. Set `--status`, assignee, or task text. MCP: `agentia_promotion_job_step_update`. |
 
 ## Status Reports
@@ -58,7 +58,7 @@ agentia cicd promotion run <promotion-id> --operation merge --ignored-metadata-j
 
 ## Resume And Wait
 
-`promotion run` and `cloud promote` can poll job execution status. Use the default wait for normal agent workflows and lower it only when the user wants a fire-and-follow-up flow.
+`promotion run` and `cloud promote` can poll job execution status. Use the default wait for normal agent workflows and lower it only when the user wants a fire-and-follow-up flow. For `cloud promote --deploy`, `--wait` follows both the generated promote and deploy jobs; `--no-wait` returns after the generated promote job is discoverable.
 
 Use `--resume <job-execution-id>` to resume the original execution after conflict resolution instead of starting a new `/run` request.
 
@@ -88,6 +88,8 @@ List first and take item IDs from the output. Removal is destructive: confirm th
 ## Gotchas
 
 - Promotion IDs are not User Story IDs. Use `cloud promote` if you only have the story; do not create the promotion manually first when none contains the story.
-- `--deploy` on `cloud promote` maps to promotion operation `merge_and_deploy`; without it, the default is merge only.
+- `--deploy` on `cloud promote` updates the User Story with promote-and-deploy intent, so Salesforce Story validations can reject the update before Copado creates jobs. It returns the prior promotion-run JSON shape after discovering the generated jobs.
+- `--ready-to-promote` on `cloud promote` only updates the Story ready flag and does not accept wait or Promotion execution options.
+- `--deployment-step-id` belongs on `promotion run --operation merge_and_deploy`, not `cloud promote --deploy`.
 - `--recreate-promotion-branch` is a sensitive run option and should be paired with explicit user intent and `--yes` when required.
 - If conflicts exist, resolve them first and then resume the same execution.

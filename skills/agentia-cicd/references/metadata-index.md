@@ -23,7 +23,7 @@ Copado can expose metadata index **snapshots** (SQLite) per source credential. A
 | Search index | `cicd metadata list` | `agentia_metadata_list` |
 | List types / users | `cicd metadata type list` / `user list` | `agentia_metadata_type_list` / `agentia_metadata_user_list` |
 
-List/type/user JSON results include `indexSource` (`local`|`remote`) and `durationMs` for the query path so agents can compare local vs remote latency.
+List/type/user JSON results include `indexSource` (`local`|`remote`) and `durationMs` (includes context resolution, so it matches wall-clock wait). Local answers do not call the CICD gateway for org Id lookup; `sourceOrgId` may be omitted on local results until remote work needs it. Explicit `--source-credential-id` on `local status` / `local clear` / `index download` skips org resolution entirely.
 
 ### Download flags
 
@@ -54,6 +54,12 @@ List/type/user JSON results include `indexSource` (`local`|`remote`) and `durati
 
 When source tracking enrichment is enabled (default derives from cloud commit context; `--source-tracking-enriched` / MCP `sourceTrackingEnriched`), local list/type/user results can merge **SourceMember** changes since the snapshot `lastRefreshed` timestamps.
 
+Local `metadata type list` items include `companionMetaSuffix` when applicable (same as remote), for example `cls-meta.xml` for ApexClass.
+
+### Users and `--modified-by`
+
+`metadata user list` / MCP `agentia_metadata_user_list` returns `{id, name}` (local index sets `id` equal to `name`). Pass the **`name`** value to `metadata list --modified-by` (MCP `modifiedBy`). Do not treat `id` as a Salesforce user Id for filtering.
+
 ## Cloud set
 
 `cicd cloud set <story> --download-index` (after successful commit-context refresh) starts the same background download for the Story source credential so the next `auto` list/type/user calls can use the local index. Inspect failures with `cicd metadata index local status`.
@@ -61,5 +67,7 @@ When source tracking enrichment is enabled (default derives from cloud commit co
 ## Storage and errors
 
 - Path: `.copado/agentia/metadata-index/` (gitignored); one SQLite file per credential Id; last-download outcome sidecar `<credentialId>.last-download.json`.
-- Disabled snapshots (**MDT-016**): no local file; stay on remote index or refresh on the server first.
-- Busy (**MDT-018**), too large (**MDT-017**), timeout (**MDT-020**): follow CLI error text; retry or adjust `--max-size-mb` / `--background`.
+- Disabled snapshots (**MDT-016**) / missing local copy with `--index-source local`: JSON/MCP `error.code` is **`SNAPSHOT_UNAVAILABLE`** (exit 2). Stay on remote index or run `metadata index download` / server refresh first.
+- Busy gateway (**MDT-018** / 429 after retries): download JSON `error.code` is **`INDEX_GATEWAY_BUSY`** — retry shortly or use `--background`.
+- Contended download lock timeout: JSON `error.code` is **`INDEX_LOCK_TIMEOUT`**. A cancelled or crashed download no longer leaves a live lock; dead-pid locks are taken over immediately and orphaned `.building` markers do not keep `local status` as downloading.
+- Too large (**MDT-017**), gateway timeout (**MDT-020**): follow CLI error text; adjust `--max-size-mb` or retry.

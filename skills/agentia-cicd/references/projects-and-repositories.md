@@ -24,7 +24,7 @@ Local project defaults and active work context persist under `.copado/agentia/` 
 | Command | Use For | Notes |
 | --- | --- | --- |
 | `project default get` | Read defaults for cwd or `--global` | Shows project, environment, credential, pipeline, and related keys. |
-| `project default set` | Persist defaults | Use `--project`, `--environment`, `--credential`, `--pipeline`, `--assign-me`, and related flags from `--help`. |
+| `project default set` | Persist defaults | Use `--project`, `--environment`, `--credential`, `--pipeline`, `--assign-me`, and related flags from `--help`. `--credential` alone also stores the credential environment only when no environment default is set yet. |
 | `project default unset` | Remove selected defaults | Omit specific keys; use `--global` for user-wide config. |
 
 Examples:
@@ -34,6 +34,7 @@ agentia cicd project list --mine --json
 agentia cicd project get <project-id> --json
 agentia cicd project default get --json
 agentia cicd project default set --project <project-id> --environment <environment-id> --credential <credential-id>
+agentia cicd project default set --credential <credential-id>
 agentia cicd project open --json
 ```
 
