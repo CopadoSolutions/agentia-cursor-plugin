@@ -4,7 +4,7 @@
 
 Use this reference for `agentia cicd notification configure` and `agentia cicd notification get`.
 
-Prefer `agentia_notification_configure` and `agentia_notification_get` when Agentia MCP is available. Otherwise use the CLI commands and add `--json` when an agent will parse or reuse the result.
+Use `--json` with CLI commands when an agent will parse or reuse the result. Matching `agentia_notification_configure` and `agentia_notification_get` MCP tools are also available.
 
 Notifications are Slack-only (`providers: ["slack"]`). **Configure** creates or updates one subscription for the **current Copado user** on a **pipeline** for a chosen **event**. **Get** reads the authenticated user's stored subscriptions for that pipeline (sanitized; no raw system-property metadata).
 

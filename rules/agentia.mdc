@@ -7,28 +7,50 @@ alwaysApply: false
 
 # Agentia CLI
 
-Use Agentia to manage Copado work items. Prefer registered Agentia MCP tools; otherwise use the CLI with `--json`.
+Use Agentia to manage Copado work items. Use `--json` with CLI commands when an agent will parse or reuse the result.
 
-Authentication must be configured before operational commands. Never print credentials, tokens, or unmasked environment variables.
+Do not print credentials, PATs, OAuth signatures, or unmasked environment variables. Run operational commands directly; run `agentia auth get --cicd --json` or configure `AGENTIA_CICD_API_KEY` and `AGENTIA_CICD_BASE_URL` only when a command fails with an authentication error. For sandbox function/template/extension work against a different Copado org, use a named connection (`auth set --connection`) plus `--cicd-connection` / MCP `cicdConnection`.
+
+## Project-local state
+
+- Canonical project state lives under `.copado/agentia/` (`config.json`, `config.user.json`, Apex failure caches, and related files). Writes always go there.
+- Project-root discovery walks upward for `.copado/agentia/` or `.git` (legacy `.agentia/` is still accepted as a marker). Prefer creating/using `.copado/agentia/` in new work.
+- The first `cicd` command (and MCP start) moves a leftover `.agentia/` tree into `.copado/agentia/` when safe. Reads still fall back to the same relative path under `.agentia/` only when the `.copado/agentia/` file is missing. Do not write new state under `.agentia/`.
+- Root `.agentia_quality_gates.sh` / `.agentia_quality_gates.cmd` and global `~/.config/agentia-cli/` are unchanged.
 
 ## Copado workflow
 
-Start with `agentia cicd workflow get --json` and honor its value (`local`, `cloud`, or unset).
+Before delivery, read the `workflow` key (`"local"` or `"cloud"`) in `.copado/agentia/config.user.json`, then `~/.config/agentia-cli/config.json` (project user wins); if neither file is present or the key is not found, use `agentia cicd workflow get --json` (MCP `agentia_workflow_get`). Honor that value: `local` blocks cloud commit/promote commands; `cloud` blocks local publish/submit/done.
 
-- **Local:** `list → get → work set → (implement & git commit) → test → publish → submit [--done|--deploy]`
-- **Cloud:** `list → get → cloud set → (implement locally and push to the source org) → cloud commit → cloud promote [--deploy]`
+- **Local:** `list → work set → (implement & git commit) → test → publish → submit [--done|--deploy]`
+- **Cloud:** `list → cloud set → (implement in source org) → cloud commit → cloud promote [--deploy]`
 
-Read records before changing them and use IDs returned by Copado. Activate the story (`work set` locally or `cloud set` for cloud) before coding on that path; use one story per feature branch for local Git work. Keep the working tree clean for lifecycle commands, and confirm promotion/deployment intent before `done`.
+Use Salesforce record IDs or generated names read from Copado. Do not invent story names, promotion IDs, job IDs, or pipeline IDs. Keep human output off stdout in JSON workflows. Cursor-paginated CICD lists (`--cursor` / MCP `cursor`) self-heal on gateway category `SF-014`: Agentia retries once without the cursor and returns page 1 with a `warnings` entry (also at the top level of CLI `--json`). Treat that as a reset to the first page, not a hard failure.
+
+Activate the story (`work set` locally or `cloud set` for cloud) before coding on that path. Confirm promotion/deployment intent before `work submit --done` or `cloud promote --deploy`.
 
 ## Agent Skills
 
-Load exactly one copy of each applicable installed Agentia skill:
+Use the installed domain skill that matches the task:
 
-- `agentia-cicd`: Copado stories, commits, publish, submit, done, promotions, jobs, Functions, Job Templates, git-hosted extensions, environments, credentials, projects, repositories, pipelines, Org Intelligence metadata explore, metadata index and dependency, Slack notification configure, and data.
+- `agentia-cicd-work`: User Story management (both flows: list/get/create/update/delete/status, deployment steps, custom fields, workflow lock) and Local Repository Flow delivery (work set/publish/submit/done/test/check/environment-sync).
+- `agentia-cicd-cloud`: Copado Cloud Flow delivery (cloud set, commit-context, changes list, selective-commit, cloud commit, cloud test).
+- `agentia-cicd-promotions`: promotion run, cloud promote, status, conflicts, resume, queue.
+- `agentia-cicd-promoted-metadata`: promoted-metadata dataset inventory, provenance, override risk.
+- `agentia-cicd-jobs`: Copado CICD JobExecution lookup, logs, monitoring (not CRT `testing job`).
+- `agentia-cicd-functions-templates`: Copado Functions, Job Templates (`cicd template`), git-hosted extensions (not data templates).
+- `agentia-cicd-pipelines`: pipelines, stages, automations, quality gates, Slack notification configure.
+- `agentia-cicd-environments`: environments, credentials, projects, repositories.
+- `agentia-cicd-metadata`: Org Intelligence explore, metadata dependency list, local metadata index.
+- `agentia-cicd-data`: Release Data Templates, data commits, matching, sync.
 - `agentia-testing`: Copado Robotic Testing operations.
 - `agentia-ai`: Copado AI operations.
 - `agentia-adv`: advanced pipeline workflows.
 
 Project-specific instructions take precedence over managed Agentia skills. Refresh managed skills with `agentia setup skills update`; do not hand-edit managed files.
 
-For CLI upgrades, use `agentia update --check` (or `--check --json` for automation). Self-update runs `npm install --global` only from a global npm install; other layouts need `--force` or the manual npm command printed on failure. Behind TLS-inspecting proxies, the CLI merges the OS trust store on first outbound request; use `NODE_EXTRA_CA_CERTS=/path/to/corp-ca.pem` when the root is not in the OS store, or set `AGENTIA_TLS_SYSTEM_CA=false` to disable automatic merging. `agentia update` retries the version check through `npm view` so npm `cafile`/proxy settings apply. After a successful update, the CLI repairs Agentia Git excludes (global `core.excludesFile` for `.copado/`, with `.git/info/exclude` fallback) when applicable and warns about outdated MCP *config* entries, legacy `AGENTS.md` sections, and missing Salesforce tooling; run `agentia setup` to apply those fixes interactively. Run `agentia setup skills update` in each project for managed skills, and reload Agentia MCP in your IDE when the CLI warns that older MCP *server processes* are still running, or when an Agentia MCP tool result ends with a notice that a newer version is installed (`--no-refresh` skips the automatic project refresh).
+## Report back
+
+When you finish an Agentia operation, report the command path used, target IDs or names, final status, whether JSON was used, and any remaining manual action. Do not include secrets.
+
+For CLI upgrades, use `agentia update --check` (or `--check --json` for automation). Self-update runs `npm install --global` only from a global npm install; other layouts need `--force` or the manual npm command printed on failure. Behind TLS-inspecting proxies, the CLI merges the OS trust store on first outbound request; use `NODE_EXTRA_CA_CERTS=/path/to/corp-ca.pem` when the root is not in the OS store, or set `AGENTIA_TLS_SYSTEM_CA=false` to disable automatic merging. `agentia update` retries the version check through `npm view` so npm `cafile`/proxy settings apply. After a successful update, the CLI repairs Agentia Git excludes (global `core.excludesFile` for `.copado/`, with `.git/info/exclude` fallback) when applicable and warns about outdated MCP *config* entries, legacy `AGENTS.md` sections, and missing Salesforce tooling. Use `agentia setup doctor` for a read-only report, or run the focused commands (`setup mcp`, `setup gitignore`, `setup quality-gates`, `setup agents-md --yes`) instead of the full interactive `agentia setup` wizard when automating. Run `agentia setup skills update` in each project for managed skills, and reload Agentia MCP in your IDE when the CLI warns that older MCP *server processes* are still running, or when an Agentia MCP tool result ends with a notice that a newer version is installed (`--no-refresh` skips the automatic project refresh).

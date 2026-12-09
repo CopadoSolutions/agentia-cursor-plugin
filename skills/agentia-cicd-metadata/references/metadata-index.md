@@ -25,6 +25,8 @@ Copado can expose metadata index **snapshots** (SQLite) per source credential. A
 
 List/type/user JSON results include `indexSource` (`local`|`remote`) and `durationMs` (includes context resolution, so it matches wall-clock wait). Local answers do not call the CICD gateway for org Id lookup; `sourceOrgId` may be omitted on local results until remote work needs it. Explicit `--source-credential-id` on `local status` / `local clear` / `index download` skips org resolution entirely.
 
+Type/user/list accept `--module-type vlocity` / MCP `moduleType: "vlocity"`. That includes the vlocity snapshot on top of Salesforce/standard when both are present; without the flag, Vlocity is excluded. Local type names from the vlocity variant are labeled `Name (Vlocity)` to match the gateway. If only the vlocity snapshot is downloaded, `--module-type vlocity` returns vlocity-only (still valid). If the requested vlocity snapshot is missing, `auto` falls back to the gateway and `local` errors (`metadata index download --variant vlocity`).
+
 ### Download flags
 
 - `--source-credential-id` — optional; resolves from active Story `lastCloudCommitContext` or project defaults when omitted.

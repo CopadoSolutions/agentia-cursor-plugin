@@ -4,7 +4,7 @@
 
 Use this reference for Copado Function commands under `agentia cicd function ...`.
 
-Prefer `agentia_function_*` MCP tools when available. Otherwise use the CLI and add `--json` when an agent will parse or reuse the result.
+Use `--json` with CLI commands when an agent will parse or reuse the result. Matching `agentia_function_*` MCP tools are also available.
 
 `cicd function` manages Copado Function definitions and remote runs through the CICD gateway. It is not the same as `cicd job` (JobExecution), CRT `testing job`, or Job Templates (`cicd template`).
 

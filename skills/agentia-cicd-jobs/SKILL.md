@@ -1,6 +1,14 @@
+---
+name: agentia-cicd-jobs
+description: Use for Copado CICD JobExecution lookup, actions, log get, and monitoring after commit, promote, or submit. Not CRT testing job or Robotic Testing.
+---
+
 <!-- Agentia managed skill file: agentia setup skills -->
 
-# CICD Jobs Reference
+## When not to use
+
+- CRT Robotic Testing jobs: use `agentia-testing` skill.
+- Copado Functions or Job Templates: use `agentia-cicd-functions-templates` skill.
 
 Use this reference for Copado CICD JobExecution commands under `agentia cicd job ...`.
 

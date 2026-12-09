@@ -9,7 +9,7 @@ description: Use this skill when prompting Copado AI agents or using interactive
 
 Use this skill to ask Copado AI agents through Agentia with the right agent selector, workspace context, and output mode.
 
-Prefer the `agentia_ai_ask` MCP tool when it is available for single-turn prompts. Use CLI examples as the fallback. Use `agentia ai agent chat` only for interactive terminal sessions.
+Use `agentia ai agent ask` (or the `agentia_ai_ask` MCP tool) for single-turn prompts. Use `agentia ai agent chat` only for interactive terminal sessions.
 
 Use `agentia help-agent` when a person wants interactive Copado product support. It opens without an eager CICD credential preflight, obtains fresh short-lived access per turn, and writes response deltas immediately. Each turn refreshes bounded local context, including dominant CLI/IDE/MCP usage; follow-ups include a bounded redacted digest of successful prior messages. Successful turn pairs are retained separately for at most 24 hours but never restored into a later chat. Use `agentia history list` to inspect sanitized command outcomes or `agentia history clear --yes` to remove command and Help Agent interaction history.
 

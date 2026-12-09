@@ -9,7 +9,7 @@ description: Use this skill when creating, updating, running, inspecting, or tro
 
 Use this skill to operate Copado Robotic Testing through Agentia without confusing CRT resources, executions, browser sessions, and Copado CICD records.
 
-Prefer Agentia MCP tools when they are available and match the task. Use CLI examples as the fallback, and add `--json` whenever the result will be parsed or reused.
+Use the CLI commands (with `--json` whenever the result will be parsed or reused) or matching Agentia MCP tools.
 
 ## Start Here
 

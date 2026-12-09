@@ -82,7 +82,9 @@ All three Help Agent entry points share the same behavior. They open without a C
 
 Enter submits the current Help Agent prompt. Shift+Enter inserts a newline so the user can compose a multiline question before sending it.
 
-Help Agent allows 50 prompts per rolling 24-hour window on the local machine. Its footer shows the count, percentage consumed, and a colored horizontal bar. The 50th prompt is accepted; later prompts are blocked before gateway or AI calls and direct the user to Copado Support. The owner-private quota file stores timestamps only and is not reset by `/clear`, restarting the chat, or `history clear`.
+The opening banner marks Help Agent as guidance-only. Ask how to use or troubleshoot a command, then run it in the terminal outside the chat. Recognized execution requests get a local 🚫 reply and do not use a prompt slot.
+
+Help Agent's footer shows the local rolling 24-hour quota, count, percentage consumed, and a colored horizontal bar. Once the limit is reached, further support prompts are blocked before gateway or AI calls and direct the user to Copado Support. The owner-private quota file stores timestamps only and is not reset by `/clear`, restarting the chat, or `history clear`.
 
 The `history` commands inspect up to 100 sanitized command summaries and clear all temporary history. CLI/IDE rows can contain sanitized parameters, a redacted structured result, and ordered 20 KiB stdout/stderr tails. MCP rows contain only command ID, timing, outcome, CLI version, workspace basename, and `mcp` origin—never arguments, output, results, or errors. Successful Help Agent turn pairs are separately redacted, capped at 4 KiB per message, and retained in private storage for at most 24 hours/100 pairs; they are not restored into later chats. `history clear --yes` deletes both stores. Help Agent has no JSON or MCP mode. Never paste credentials or tokens into prompts.
 

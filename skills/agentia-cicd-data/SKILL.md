@@ -1,6 +1,13 @@
+---
+name: agentia-cicd-data
+description: Use for Copado Release Data Templates, data records, matching, sync, dataset files, and data commits. Not Job Templates (cicd template) or metadata commits.
+---
+
 <!-- Agentia managed skill file: agentia setup skills -->
 
-# CICD Data Reference
+## When not to use
+
+- User story activation or local delivery: use `agentia-cicd-work` skill; cloud metadata commit: use `agentia-cicd-cloud` skill.
 
 Use this reference for Release Data Template commands under `agentia cicd data ...`.
 
@@ -57,11 +64,11 @@ Never apply preview results without reviewing them first. Stop for user input wh
 
 ## Create A Data Commit - Full template
 
-1. Resolve and inspect the target User Story; see [work.md](work.md).
+1. Resolve and inspect the target User Story; see `agentia-cicd-work` skill.
 2. Inspect the selected template and credentials.
 3. Prepare the data commit request in a JSON file.
 4. Run `data commit create --file <commit-request> --json`.
-5. If the response contains `jobExecution.id`, inspect and monitor it using [jobs.md](jobs.md).
+5. If the response contains `jobExecution.id`, inspect and monitor it using `agentia-cicd-jobs` skill.
 6. Confirm the commit is attached to the intended story with `data commit list <user-story-id> --json`.
 7. List generated artifacts with `data dataset-file list <data-commit-id> --json`.
 8. Fetch required content with `data dataset-file content <content-version-id>`.

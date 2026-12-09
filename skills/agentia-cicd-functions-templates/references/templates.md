@@ -4,12 +4,12 @@
 
 Use this reference for Copado Job Template commands under `agentia cicd template ...`.
 
-Prefer `agentia_template_*` MCP tools when available. Otherwise use the CLI and add `--json` when an agent will parse or reuse the result.
+Use `--json` with CLI commands when an agent will parse or reuse the result. Matching `agentia_template_*` MCP tools are also available.
 
 `cicd template` manages Job Template definitions through the CICD Gateway `/release/jobs/templates` APIs. It is not the same as:
 
-- Release Data Templates (`agentia cicd data template …` — see [data.md](data.md))
-- Copado JobExecution records (`agentia cicd job …` — see [jobs.md](jobs.md))
+- Release Data Templates (`agentia cicd data template …` — see `agentia-cicd-data` skill)
+- Copado JobExecution records (`agentia cicd job …` — see `agentia-cicd-jobs` skill)
 - Copado Functions (`agentia cicd function …` — see [functions.md](functions.md))
 
 There is no Job Template `run` command on the gateway. To execute jobs, use JobExecution commands after a template is already attached to a job flow elsewhere in Copado.

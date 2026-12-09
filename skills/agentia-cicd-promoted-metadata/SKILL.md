@@ -1,13 +1,20 @@
+---
+name: agentia-cicd-promoted-metadata
+description: Use for the Copado promoted-metadata dataset (inventory, provenance, collision scan, stalled-story override risk) via promoted-metadata query and schema. Not promotion run or cloud promote.
+---
+
 <!-- Agentia managed skill file: agentia setup skills -->
 
-# Promotion Metadata Dataset Reference
+## When not to use
+
+- Running or resuming a promotion: use `agentia-cicd-promotions` skill.
 
 Use this reference for the CICD Gateway **promoted-metadata** dataset through Agentia.
 
 | Surface | Name |
 | --- | --- |
-| CLI query | `agentia cicd promotion metadata query` |
-| CLI schema | `agentia cicd promotion metadata schema` |
+| CLI query | `agentia cicd promoted-metadata query` |
+| CLI schema | `agentia cicd promoted-metadata schema` |
 | MCP query | `agentia_promotion_metadata` |
 | MCP schema | `agentia_promotion_metadata_schema` |
 
@@ -31,7 +38,7 @@ This is **not** Org Intelligence (`metadata explore`), the Copado metadata index
 ## Agent Workflow (mandatory)
 
 1. Clarify the target: promotion, release, destination env/org, story, and/or component.
-2. Call `promotion metadata schema` / `agentia_promotion_metadata_schema` if filters or fields are unclear.
+2. Call `promoted-metadata schema` / `agentia_promotion_metadata_schema` if filters or fields are unclear.
 3. Run the **narrowest** query that can answer; widen only if empty or incomplete.
 4. For override / stalled-story questions, **always** use `commitMode=all` for the candidate promotion/stories, then a second pass for colliding components on the destination path.
 5. Paginate with `cursor` / `--cursor` until `page.nextCursor` is null before concluding “no conflicts.” Keep the same filters/sort/fields/commitMode across pages.
@@ -125,23 +132,23 @@ Set `includeBackPromotions=false` / `--no-include-back-promotions` unless the qu
 
 ```sh
 # Inventory (selected commits)
-agentia cicd promotion metadata query --promotion-id a0X000000000001 --commit-mode latest --json
+agentia cicd promoted-metadata query --promotion-id a0X000000000001 --commit-mode latest --json
 
 # Stalled-story / override analysis (full commits)
-agentia cicd promotion metadata query --promotion-id a0X000000000001 --commit-mode all \
+agentia cicd promoted-metadata query --promotion-id a0X000000000001 --commit-mode all \
   --fields promotionId,promotionName,promotionDate,userStoryId,userStoryName,metadataType,metadataName,commitId,commitRefId,commitDate,commitMessage,destinationEnvironmentName,destinationOrganizationId \
   --json
 
 # Component collision on a destination
-agentia cicd promotion metadata query \
+agentia cicd promoted-metadata query \
   --destination-environment UAT --metadata-type ApexClass --metadata-name MyClass \
   --promotion-date-from 2026-01-01 --commit-mode latest --json
 
 # Discover filters/fields
-agentia cicd promotion metadata schema --json
+agentia cicd promoted-metadata schema --json
 
 # Export
-agentia cicd promotion metadata query --promotion-id a0X000000000001 --commit-mode all --format csv --output ./promo.csv
+agentia cicd promoted-metadata query --promotion-id a0X000000000001 --commit-mode all --format csv --output ./promo.csv
 ```
 
 MCP equivalents use the same camelCase args (`promotionId`, `commitMode`, `fields`, …).
