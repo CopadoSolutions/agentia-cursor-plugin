@@ -15,6 +15,8 @@ Pipeline connections, stage connections, stages, automation rules, quality gates
 | `pipeline create NAME` | Create a pipeline | Common flags: `--platform`, `--main-branch`, `--git-repository-id`. |
 | `pipeline update ID` | Sparse pipeline changes | Set `--name`, branch, repository, or conflict strategy fields. |
 | `pipeline open ID` | Open in browser | CLI-only navigation helper. |
+| `pipeline governance-rules get` | Download global governance rules | `--yaml` / `--json` write the document to stdout; `--yaml=file` / `--json=file` write a file. Environment `targetValues` and `pipelines` use unique names (Ids kept when names collide). Users/personas stay as Ids. |
+| `pipeline governance-rules set` | Replace global governance rules | Exactly one of `--yaml=file` or `--json=file`. Rejects duplicate rule ids (`duplicate id <id> found in file`). Missing ids get a UUID written back into the file; after sync the file is refreshed with stored ids. Syncs via per-rule create/update/delete. Resolves environment/pipeline names to Ids; ambiguous or unknown names fail. Requires Copado Admin. |
 
 Example:
 
@@ -22,6 +24,16 @@ Example:
 agentia cicd pipeline list --platform SFDX --active --json
 agentia cicd pipeline get <pipeline-id> --json
 ```
+
+### Pipeline governance rules edit workflow
+
+`set` replaces the whole global document from a file. To change rules safely:
+
+1. Download to a temporary file: `agentia cicd pipeline governance-rules get --yaml=/tmp/governance-rules.yaml`
+2. Edit that file: keep existing rules (and their `id` values) you want to retain; add new rules **without** an `id`; remove rules you want deleted.
+3. Apply the file: `agentia cicd pipeline governance-rules set --yaml=/tmp/governance-rules.yaml`
+
+`set` assigns ids to new rules, writes them back into the file, and refreshes the file with the stored rule ids after sync.
 
 ## Automation Rules
 
@@ -95,3 +107,4 @@ Stages are reusable stage records. Stage connections order those stages inside a
 - Activate/deactivate and open require Salesforce Ids, not names.
 - Delete commands prompt in interactive mode. Use `--yes` only when the user already confirmed the destructive action.
 - Repository setup is a neighboring domain: pipelines can reference `--git-repository-id`, but repository lifecycle commands are under `agentia cicd repository`.
+- Pipeline governance rules: always `get` to a temp file, edit (new rules omit `id`), then `set` that file. Do not invent ids for existing rules or drop ids you intend to keep.

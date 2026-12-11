@@ -52,10 +52,48 @@ status is needed.
 
 Explicit flags always win.
 
+## Local Content (Undeployed Edits)
+
+By default the gateway analyses the **deployed** source environment. Add
+`--use-local-content` (MCP `useLocalContent`, requires `path`) with `--path` or
+`--from-changes` to analyse outgoing dependencies from the **working-tree bytes**
+of your local files instead (unstaged edits included).
+
+- Applied to every type the gateway parses from file content (for example
+  `Profile`, `PermissionSet`, `Flow`, `FlexiPage`, `Layout`, `QuickAction`,
+  `LightningComponentBundle` with its `.js` and `.html`, and Data 360 types). For
+  types the Dependency API also covers, local results are added to the
+  environment result. `ApexClass`, `ApexTrigger` and Agentforce types are still
+  checked against the source environment; the output lists them under
+  `localContent.notApplied` so nobody assumes undeployed Apex was scanned. Types
+  the gateway cannot parse are ignored with a warning.
+- Reverse `uses` (what depends on the component) always come from the
+  environment, not local files.
+- Limits: 256 KiB per selection, 1 MiB per request. Files outside the working
+  directory (including symlinks) and missing files are skipped, not sent.
+- File bytes are never printed, logged, or returned. `--file` / `--stdin`
+  requests never carry content.
+
+```sh
+agentia cicd metadata dependency list --from-changes --use-local-content --target-org-id <id> --json
+```
+
+## Inconclusive Checks
+
+When a target org is passed, a dependency the target cannot be checked for is
+`UNKNOWN`, not `MISSING`. This happens when the target metadata index is
+unavailable, unindexed, or truncated, or when the destination has no default
+credential. Never report "no missing dependencies" while `targetIndexStatus` is
+`unavailable` or `truncated`, or while `warnings` / `message` explain a partial
+result (for example a gateway timeout). Refresh the target index and rerun.
+
 ## Output
 
 - **`--json` / MCP:** gateway `DependencyResult` (including enriched
-  `localPaths` for `--path` / `--from-changes` when resolvable).
+  `localPaths` for `--path` / `--from-changes` when resolvable), plus
+  `targetIndexStatus` (`available`, `unavailable`, `truncated`; absent without a
+  target), `warnings`, `message`, and `localContent` when
+  `--use-local-content` is set.
 - **Human table columns:** `PARENT` (evaluated metadata), `RELATION`
   (`used by` from `u`, `dependant` from `d`), `NAME`, `TYPE`, and `STATUS`
   from gateway `s`. The STATUS column is omitted when `s` is absent (typical

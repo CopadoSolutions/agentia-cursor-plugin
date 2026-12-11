@@ -47,7 +47,7 @@ Use the installed domain skill that matches the task:
 - `agentia-ai`: Copado AI operations.
 - `agentia-adv`: advanced pipeline workflows.
 
-Project-specific instructions take precedence over managed Agentia skills. Refresh managed skills with `agentia setup skills update`; do not hand-edit managed files.
+Project-specific instructions take precedence over managed Agentia skills. Run `agentia setup skills create` or `agentia setup skills update` for the portable `.agents/skills` folder. Use the `agentia setup` wizard to manage existing editor-specific skill copies; do not hand-edit managed files.
 
 ## Report back
 

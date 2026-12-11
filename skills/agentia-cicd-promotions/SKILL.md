@@ -156,6 +156,7 @@ List first and take item IDs from the output. Removal is destructive: confirm th
 - Promotion IDs are not User Story IDs. Use `cloud promote` if you only have the story; do not create the promotion manually first when none contains the story.
 - `--deploy` on `cloud promote` updates the User Story with promote-and-deploy intent, so Salesforce Story validations can reject the update before Copado creates jobs. It returns the prior promotion-run JSON shape after discovering the generated jobs.
 - `--ready-to-promote` on `cloud promote` only updates the Story ready flag and does not accept wait or Promotion execution options.
+- When promote/deploy/run is blocked by User Story readiness (PRO-056), human errors list the blocking stories and `--json` includes sanitized `error.userStoryValidations` rows (`userStoryName`, `userStoryId`, `title`, `errorCode`, `message`). Prefer those rows over scraping the message text.
 - `--deployment-step-id` is intended for `promotion run --operation merge_and_deploy`. The CLI does not reject it on `merge`; do not pass it for promote-only runs.
 - `--recreate-promotion-branch` is a sensitive option on `promotion run` and `cloud promote`. Pair with explicit user intent: CLI `--yes`, or MCP `confirmRecreate: true` with `recreatePromotionBranch`.
 - If conflicts exist, resolve them first and then resume the same execution (`--resume`), not a new `/run`.
