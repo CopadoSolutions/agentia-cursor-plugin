@@ -13,7 +13,7 @@ agentia auth get --crt --json
 
 Proceed only when the CRT credential entry reports `ready: true`. CRT commands resolve the configured CRT keychain context or supported `AGENTIA_TESTING_*` process overrides. Do not pass PAKs in URLs or report them in output. CICD credentials are not a substitute for CRT credentials.
 
-Use explicit `--project` and `--job` context. Agentia does not reproduce the legacy CLI's hidden active project/job selection.
+Use explicit resource IDs. `--project` (`project` in MCP) is required for `project permission *` and `robot list|create`, and is optional whenever CRT can resolve the project from a target resource (`robot get|update|delete`, `job create|get|update|delete|refs|run`, `job files *`, `job schedule *`, `job runs get|logs|abort|search`, `variable get|update|delete`, `browser *`, `job list --robot`, `job runs list --job`, `variable list --job|--robot|--user-specific`, `variable create --job|--robot`, and `data-table * --job`). Agentia does not reproduce the legacy CLI's hidden active project/job selection.
 
 ## Canonical Test Workflow
 
@@ -27,10 +27,10 @@ Use explicit `--project` and `--job` context. Agentia does not reproduce the leg
 ```sh
 agentia testing project list --json
 agentia testing robot list --project <project-id> --json
-agentia testing job create --project <project-id> --robot <robot-id> --name "Smoke" --file tests/smoke.robot --json
-agentia testing job run <job-id> --project <project-id> --json
-agentia testing job runs get <build-id> --project <project-id> --job <job-id> --json
-agentia testing job runs logs <build-id> --project <project-id> --job <job-id> --output ./crt.log --json
+agentia testing job create --robot <robot-id> --name "Smoke" --file tests/smoke.robot --json
+agentia testing job run <job-id> --json
+agentia testing job runs get <build-id> --job <job-id> --json
+agentia testing job runs logs <build-id> --output ./crt.log --json
 ```
 
 ## Command Areas
@@ -48,7 +48,7 @@ agentia testing job runs logs <build-id> --project <project-id> --job <job-id> -
 | Data tables | `testing data-table list|get|create|update|delete|export` |
 | Browser testing | `testing browser start|stop|status|execute|inspect|screenshot|set-options|history|view|recorder` |
 
-`testing job` is the single namespace for test definitions and their runs. Commands directly under `job` take a job ID; `job runs get|logs|abort` take a build/run ID plus `--job`. On `testing job create` and `testing job update`, `--[no-]show-video-params` (`showVideoParams` in the API/MCP) enables or disables Video Streaming and Recording capabilities when running the test job. The older `testing create|update|status|logs|run`, `testing test ...`, `testing build ...`, and `testing job files|upload|download` forms are deprecated aliases that still execute but warn when used: `create` maps to `job create`, `update` to `job files upload` (file operations, not `job update`), `status`, `build list`, and `build latest` to `job runs list`, `build get` to `job runs get`, and `build search|logs|abort` to `job runs search|logs|abort`.
+`testing job` is the single namespace for test definitions and their runs. Commands directly under `job` take a job ID; `job runs get` takes a build/run ID plus `--job`, while `job runs logs|abort` take a build/run ID (`--job` is only required on `job runs logs` when `--follow` is passed). On `testing job create` and `testing job update`, `--[no-]show-video-params` (`showVideoParams` in the API/MCP) enables or disables Video Streaming and Recording capabilities when running the test job. The older `testing create|update|status|logs|run`, `testing test ...`, `testing build ...`, and `testing job files|upload|download` forms are deprecated aliases that still execute but warn when used: `create` maps to `job create`, `update` to `job files upload` (file operations, not `job update`), `status`, `build list`, and `build latest` to `job runs list`, `build get` to `job runs get`, and `build search|logs|abort` to `job runs search|logs|abort`.
 
 `testing variable --type` accepts `clp`, `dataset`, or `secret`. Without `--type`, `variable list` returns secret and clp variables; pass `--type dataset` for datasets. Internal CRT `config` variables are hidden: `list` omits them, and `get`, `update`, and `delete` report them as not found.
 
@@ -73,13 +73,13 @@ Data-table create/update/delete and existing-file overwrite are protected operat
 Use a regression-owned job:
 
 ```sh
-agentia testing browser start <job-id> --project <project-id> --json
-agentia testing browser status --project <project-id> --json
-agentia testing browser view --project <project-id> --no-open --json
-agentia testing browser execute --project <project-id> --line "GoTo    https://example.com" --json
-agentia testing browser inspect --project <project-id> --json
-agentia testing browser history <job-id> --project <project-id> --lines-only
-agentia testing browser stop --project <project-id> --yes --json
+agentia testing browser start <job-id> --json
+agentia testing browser status --json
+agentia testing browser view --no-open --json
+agentia testing browser execute --line "GoTo    https://example.com" --json
+agentia testing browser inspect --json
+agentia testing browser history <job-id> --lines-only
+agentia testing browser stop --yes --json
 ```
 
 Always pass `--no-open` to `testing browser view` by default to print/return the interactive CRT browser session URL without launching a browser; omit `--no-open` only when the user explicitly asks to open the browser. Session cookies and XSRF values remain in-memory only. `recorder` is long-running and uses an owner-scoped local lock (`--force` reclaims a stale lock); neither `view` nor `recorder` is exposed through MCP. The older `testing live ...` commands remain available as deprecated aliases, except `continue` and `interrupt`, which were removed.

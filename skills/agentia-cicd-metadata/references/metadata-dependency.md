@@ -45,7 +45,11 @@ defaults**:
 - `--source-credential-id` / `sourceCredentialId`
 - `--source-org-id` / `sourceOrgId`
 - `--platform-experience` / `platformExperience` (from story `platform`, else
-  `sfdx`)
+  `sfdx`). For `--file` / `--stdin`, set optional top-level
+  `platformExperience` (or `platform_experience`); when omitted, uses the
+  active work item platform, then `sfdx`. Do not put platform under
+  `headers`—that shape is rejected. Every dependency gateway call sends the
+  value as the `platform-experience` header (never in the request body).
 
 `--target-org-id` / `targetOrgId` is **never** inferred—pass it when compare
 status is needed.

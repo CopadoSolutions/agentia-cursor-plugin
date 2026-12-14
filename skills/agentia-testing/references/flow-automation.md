@@ -16,13 +16,13 @@ Do **not** write an entire multi-page `.robot` script up front and fire it in on
 
 ```sh
 # 1. Act
-agentia testing browser execute --project <project-id> --line "GoTo    https://example.com" --json
+agentia testing browser execute --line "GoTo    https://example.com" --json
 
 # 2. Verify
-agentia testing browser execute --project <project-id> --line "VerifyText    Example Domain" --json
+agentia testing browser execute --line "VerifyText    Example Domain" --json
 
 # 3. Observe interactive elements before the next decision
-agentia testing browser inspect --project <project-id> --json
+agentia testing browser inspect --json
 ```
 
 ## Choosing Locators (Priority Order)
@@ -36,7 +36,7 @@ Always prefer semantic locators over structural XPaths:
 While exploring unfamiliar pages, pass a short bounded timeout (`timeout=3`) so a wrong locator fails in 3 seconds instead of 10 seconds:
 
 ```sh
-agentia testing browser execute --project <project-id> --line "ClickText    Sign In    timeout=3" --json
+agentia testing browser execute --line "ClickText    Sign In    timeout=3" --json
 ```
 
 Drop the tight `timeout=3` override when curating the final exported `.robot` suite.
@@ -58,9 +58,9 @@ Watch for missing workflow transitions:
 
 | Question | Command |
 | --- | --- |
-| Which interactive elements are visible? | `agentia testing browser inspect --project <project-id> --json` |
-| What does the viewport look like with detection boxes? | `agentia testing browser screenshot --project <project-id> --output /tmp/page.png --json` |
-| What is the raw HTML (`outerHTML`)? | `agentia testing browser inspect --project <project-id> --dom --json` |
+| Which interactive elements are visible? | `agentia testing browser inspect --json` |
+| What does the viewport look like with detection boxes? | `agentia testing browser screenshot --output /tmp/page.png --json` |
+| What is the raw HTML (`outerHTML`)? | `agentia testing browser inspect --dom --json` |
 
 ### Reading `inspect` and `screenshot` Together
 The PNG saved by `testing browser screenshot` is not a plain screenshot: the CRT inspection engine draws colored bounding rectangles (teal by default from `SetConfig    HighlightColor    teal`) around every detected UI element. Each rectangle corresponds to an entry in the `systemState` array from `testing browser inspect`:
@@ -85,7 +85,7 @@ When an action or verification fails:
 
 - **Exact text matching**: Bootstrap sets `PartialMatch    True`. On text-dense pages (especially Salesforce Lightning), switch to exact matching since you have exact `readableTexts` from `inspect`:
   ```sh
-  agentia testing browser execute --project <project-id> --line "SetConfig    PartialMatch    False" --json
+  agentia testing browser execute --line "SetConfig    PartialMatch    False" --json
   ```
 - **XHR-heavy pages**: Raise timeouts with `SetConfig    DefaultTimeout    20s` and `SetConfig    XHRTimeout    30s` instead of adding `Sleep`.
 
@@ -94,7 +94,7 @@ When an action or verification fails:
 Failed probes (`status: "failed"`) are automatically excluded by `testing browser history`:
 
 ```sh
-agentia testing browser history <job-id> --project <project-id> --lines-only > flow.robot
+agentia testing browser history <job-id> --lines-only > flow.robot
 ```
 
 Curate `flow.robot` by removing exploratory detours, temporary `timeout=3` overrides, and duplicate steps, then wrap it in a standard Robot Framework suite for `agentia testing job files upload` and `agentia testing job run`:

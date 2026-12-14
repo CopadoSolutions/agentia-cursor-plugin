@@ -7,8 +7,8 @@ QForce is Copado Robotic Testing's Salesforce keyword library. It is a superset 
 To start a Salesforce browser session:
 
 ```sh
-agentia testing browser start <job-id> --project <project-id> --library QForce --json
-agentia testing browser execute --project <project-id> --line "SetConfig    PartialMatch    False" --json
+agentia testing browser start <job-id> --library QForce --json
+agentia testing browser execute --line "SetConfig    PartialMatch    False" --json
 ```
 
 When these Salesforce-specific rules conflict with generic QWeb text-first guidance, **the Salesforce rule wins**.
@@ -82,7 +82,7 @@ When filling a lookup field (such as `Account Name` on a Contact or Opportunity)
 
 ## Recognising Dropdown Types via `testing browser inspect`
 
-When unsure whether a field uses `DropDown`, `PickList`, or `ComboBox`, run `agentia testing browser inspect --project <project-id> --json` and check the element in `systemState`:
+When unsure whether a field uses `DropDown`, `PickList`, or `ComboBox`, run `agentia testing browser inspect --json` and check the element in `systemState`:
 - `elementType: "select"` -> `DropDown`
 - Clickable button/div showing the current picklist value (not an `input`) -> `PickList`
 - `elementType: "input"` with `role: "combobox"` or placeholder `Search ...` -> `ComboBox`
