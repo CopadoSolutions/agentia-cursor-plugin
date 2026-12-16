@@ -70,7 +70,7 @@ agentia cicd credential auth web login <credential-id>
 - Use `agentia cicd credential list` to discover credentials without first knowing an environment ID.
 - Use `agentia cicd credential create/update` when a Copado environment needs a Salesforce org credential record.
 - Use `agentia cicd credential auth web login` when you already know the credential ID; use `agentia cicd environment auth web login` when you want automatic/default selection within an environment.
-- Use `agentia auth get --cicd --json` to inspect local CLI auth status without exposing the raw API key.
+- Use `agentia auth get --cicd --json` (or MCP `agentia_auth_get`) to inspect local CLI auth status without exposing the raw API key. When available, JSON includes `username` on the CICD credential and on each named `cicdConnections` entry from the cached `/users/me` identity for that surface.
 
 ## Gotchas
 
