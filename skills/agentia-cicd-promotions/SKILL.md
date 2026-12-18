@@ -12,7 +12,7 @@ description: Use for Copado promotions (cloud promote, promotion run/resume, sta
 
 ## Direct execution
 
-When the user supplies a story ID, an 18-character promotion ID, or clear promote/deploy/resume intent, run the matching command (`cloud promote`, `promotion run`, `work submit --done`) immediately. Do not chain `auth get`, `work get`, or `promotion get` first unless the ID is missing or ambiguous; rely on CLI preflight refusals and error text.
+When the user supplies a story ID, a promotion ID or name, or clear promote/deploy/resume intent, run the matching command (`cloud promote`, `promotion run`, `work submit --done`) immediately. Do not chain `auth get`, `work get`, or `promotion get` first unless the ID is missing or ambiguous; rely on CLI preflight refusals and error text.
 
 Use this reference for `agentia cicd promotion ...`, `agentia cicd promotion conflict ...`, `agentia cicd promotion queue ...`, and `agentia cicd cloud promote`.
 
@@ -42,8 +42,8 @@ Prefer `cloud promote` when the user talks about a story in Copado Cloud Flow. P
 
 | Command | Use For | Notes |
 | --- | --- | --- |
-| `cloud promote [ID]` | Story-centric cloud promote | Default runs promote-only through the Story's Promotion. Use `--validate` for validation, `--ready-to-promote` to set the Story ready flag, and `--deploy` to set Story promote-and-deploy and follow generated jobs. `--promotion-id` must be an 18-character ID when disambiguating; it is never used to create a promotion. JSON/MCP return `createdPromotion` when auto-created. Blocked when workflow lock is `local`. |
-| `promotion run ID` | Preflight and submit a promotion run | Requires `--operation merge` or `--operation merge_and_deploy` unless `--resume` is used. Promotion ID must be 18 characters (not a display name). |
+| `cloud promote [ID]` | Story-centric cloud promote | Default runs promote-only through the Story's Promotion. Use `--validate` for validation, `--ready-to-promote` to set the Story ready flag, and `--deploy` to set Story promote-and-deploy and follow generated jobs. `--promotion-id` accepts a promotion ID or name when disambiguating; it is never used to create a promotion. JSON/MCP return `createdPromotion` when auto-created. Blocked when workflow lock is `local`. |
+| `promotion run ID` | Preflight and submit a promotion run | Requires `--operation merge` or `--operation merge_and_deploy` unless `--resume` is used. Accepts a promotion ID or name (e.g. `P00123`). |
 
 Example:
 
@@ -72,6 +72,23 @@ agentia cicd cloud promote <story-id> --deploy --json
 | `promotion job-step update ID` | Update a manual task step | Requires `-p` / `--promotion` (ID or name). Set `--status`, assignee, or task text. MCP: `agentia_promotion_job_step_update`. |
 | `promotion queue list ID` | Job queue detail | Promotion ID or name. MCP: `agentia_promotion_queue_list`. |
 | `promotion queue remove ID` | Remove queue items | Promotion ID or name; repeatable `--item`; requires `--yes` (or confirm in TTY). MCP: `agentia_promotion_queue_remove`. |
+
+## Promotion Replacement Rules
+
+Promotion identifiers accept either an Id or name.
+
+| Command | Use For | Notes |
+| --- | --- | --- |
+| `promotion replacement list --promotion <id-or-name>` | List structured rules | Also returns the regex library and environment-mapping warnings. |
+| `promotion replacement add --promotion <id-or-name> --name <name>` | Append a rule | Repeat file names, patterns, extensions, replacement values, and branches as needed. |
+| `promotion replacement set --promotion <id-or-name> --rule <name>` | Replace or upsert a named rule | `--find-mode` is passed through for gateway validation. |
+| `promotion replacement delete --promotion <id-or-name> --rule <name> --yes` | Delete a named rule | Destructive; confirm before using `--yes`. |
+| `promotion replacement get-raw --promotion <id-or-name>` | Read the complete raw rules document | Use `--out <path>` to write it to a file. |
+| `promotion replacement set-raw --promotion <id-or-name> --file <path> --yes` | Replace the complete raw rules document | Destructive; read or back up the current document first. |
+
+Use structured add/set for isolated rule changes. Use raw set only when the user explicitly intends to replace the whole document. MCP delete and raw-set tools require `confirm: true`.
+
+MCP: `agentia_promotion_replacement_list`, `agentia_promotion_replacement_add`, `agentia_promotion_replacement_set`, `agentia_promotion_replacement_delete`, `agentia_promotion_replacement_get_raw`, `agentia_promotion_replacement_set_raw`.
 
 ## Status Reports
 
@@ -160,3 +177,8 @@ List first and take item IDs from the output. Removal is destructive: confirm th
 - `--deployment-step-id` is intended for `promotion run --operation merge_and_deploy`. The CLI does not reject it on `merge`; do not pass it for promote-only runs.
 - `--recreate-promotion-branch` is a sensitive option on `promotion run` and `cloud promote`. Pair with explicit user intent: CLI `--yes`, or MCP `confirmRecreate: true` with `recreatePromotionBranch`.
 - If conflicts exist, resolve them first and then resume the same execution (`--resume`), not a new `/run`.
+
+## Command errors
+
+When a command (or matching MCP tool) fails: prefer a one-shot fix for clear local mistakes (flag syntax, typo in a just-supplied value, missing inferable required flag). Otherwise stop and tell the user the sanitized error details and concrete next actions.
+

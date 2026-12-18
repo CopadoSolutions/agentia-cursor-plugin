@@ -76,8 +76,6 @@ agentia cicd cloud commit <story-id> --file commit-request.json --json
 | `changes`                                              | yes                           | Array of change objects (below)                        |
 | `userStoryId` / `user_story_id`                        | no                            | Defaults to positional Id or active work item          |
 | `baseBranch` / `base_branch`                           | no                            | Base branch included in the request                    |
-| `executeCommit` / `execute_commit`                     | no                            | Default `true`; run the Copado commit job              |
-| `commitId` / `commit_id`                               | when `executeCommit` is false | Existing local Git commit to register                  |
 | `recreateFeatureBranch` / `recreate_feature_branch`    | no                            | Default `false`                                        |
 | `dataTemplateSyncConfig` / `data_template_sync_config` | no                            | Data-template sync payload when applicable             |
 
@@ -138,3 +136,8 @@ Cloud commit and promotion wait for Job Executions by default and return nonzero
 - Avoid concurrent cloud commits to the same User Story.
 - Treat `--recreate-feature-branch` as destructive because it can overwrite Story-branch work.
 - After a `cloud commit` timeout, inspect `jobExecution.id` with `agentia cicd job get` / `job log get` (`agentia-cicd-jobs` skill) instead of submitting a duplicate commit.
+
+## Command errors
+
+When a command (or matching MCP tool) fails: prefer a one-shot fix for clear local mistakes (flag syntax, typo in a just-supplied value, missing inferable required flag). Otherwise stop and tell the user the sanitized error details and concrete next actions.
+

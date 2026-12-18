@@ -17,3 +17,8 @@ Applies to both **Local Repository Flow** and **Copado Cloud Flow**.
 - [references/metadata-explore.md](references/metadata-explore.md)
 - [references/metadata-dependency.md](references/metadata-dependency.md)
 - [references/metadata-index.md](references/metadata-index.md)
+
+## Command errors
+
+When a command (or matching MCP tool) fails: prefer a one-shot fix for clear local mistakes (flag syntax, typo in a just-supplied value, missing inferable required flag). Otherwise stop and tell the user the sanitized error details and concrete next actions.
+

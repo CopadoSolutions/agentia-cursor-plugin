@@ -13,10 +13,10 @@ Pipeline connections, stage connections, stages, automation rules, quality gates
 | `pipeline list` | Find pipelines | Filter by `--active`, `--name`, `--platform`, cursor, and page size. |
 | `pipeline get ID` | Inspect one pipeline | Returns describe-style details, including embedded connections. JSON may also include redesigned `automations` / `qualityGates` rule aggregates (one quality-gate entry per condition row). |
 | `pipeline create NAME` | Create a pipeline | Common flags: `--platform`, `--main-branch`, `--git-repository-id`. |
-| `pipeline update ID` | Sparse pipeline changes | Set `--name`, branch, repository, or conflict strategy fields. |
+| `pipeline update ID` | Sparse pipeline changes | Set `--name`, branch, repository, or conflict strategy fields. Pass `""` (or `null` in MCP) to clear non-mandatory fields (`mainBranch`, `gitRepositoryId`, `calculateBasedOn`); `name` and `platform` are mandatory. |
 | `pipeline open ID` | Open in browser | CLI-only navigation helper. |
-| `pipeline governance-rules get` | Download global governance rules | `--yaml` / `--json` write the document to stdout; `--yaml=file` / `--json=file` write a file. Environment `targetValues` and `pipelines` use unique names (Ids kept when names collide). Users/personas stay as Ids. |
-| `pipeline governance-rules set` | Replace global governance rules | Exactly one of `--yaml=file` or `--json=file`. Rejects duplicate rule ids (`duplicate id <id> found in file`). Missing ids get a UUID written back into the file; after sync the file is refreshed with stored ids. Syncs via per-rule create/update/delete. Resolves environment/pipeline names to Ids; ambiguous or unknown names fail. Requires Copado Admin. |
+| `pipeline governance-rules get` | Download global governance rules | `--yaml` / `--json` write the document to stdout; `--yaml=file` / `--json=file` write a file. Environment `targetValues` and `pipelines` use unique names (Ids kept when names collide). Users/personas stay as Ids. Any authenticated user may get. CLI + field schema: [governance-rules-config.md](governance-rules-config.md). |
+| `pipeline governance-rules set` | Write the full global governance rules document | **Requires Copado Admin.** Exactly one of `--yaml=file` or `--json=file`. Rejects duplicate rule ids. Missing ids get a UUID written back; after sync the file is refreshed with stored ids. Syncs via per-rule create/update/delete. Resolves environment/pipeline names to Ids. CLI + field schema: [governance-rules-config.md](governance-rules-config.md). |
 
 Example:
 
@@ -25,15 +25,32 @@ agentia cicd pipeline list --platform SFDX --active --json
 agentia cicd pipeline get <pipeline-id> --json
 ```
 
-### Pipeline governance rules edit workflow
+## System Properties
 
-`set` replaces the whole global document from a file. To change rules safely:
+The current gateway list path resolves properties only when both a pipeline and one or more API names are supplied. Use those filters before update because update must first recover and merge the complete required property body.
 
-1. Download to a temporary file: `agentia cicd pipeline governance-rules get --yaml=/tmp/governance-rules.yaml`
-2. Edit that file: keep existing rules (and their `id` values) you want to retain; add new rules **without** an `id`; remove rules you want deleted.
-3. Apply the file: `agentia cicd pipeline governance-rules set --yaml=/tmp/governance-rules.yaml`
+| Command | Use For | Notes |
+| --- | --- | --- |
+| `system-property list --pipeline <id> --api-name <name>` | Find pipeline properties | Repeat `--api-name`; sensitive values are omitted by the gateway or displayed as `********`. |
+| `system-property create --name <name> --api-name <api-name> --value <value>` | Create a property | Optional global, pipeline, environment, and user scope flags are sent as supplied. |
+| `system-property update --id <id-or-uid> --pipeline <id> --api-name <current-name>` | Change a property | Id/uid lookup requires the current API name; an API-name identifier can use `--api-name` as its new name. Unspecified required fields are preserved. |
+| `system-property delete --id <id-or-uid> --yes` | Delete a property | Destructive; confirm before using `--yes`. |
 
-`set` assigns ids to new rules, writes them back into the file, and refreshes the file with the stored rule ids after sync.
+For sensitive values, prefer `--value-stdin` so the value does not enter shell history; it removes one trailing LF or CRLF produced by common shell input. Update warns for every inline `--value` because the existing property may be sensitive. Sensitive values stay masked in human, JSON, MCP, debug, and error output.
+
+MCP: `agentia_system_property_list`, `agentia_system_property_create`, `agentia_system_property_update`, `agentia_system_property_delete`.
+
+## Pipeline governance rules get / set
+
+**`set` requires Copado Admin.** View/get does not.
+
+```sh
+agentia cicd pipeline governance-rules get --yaml=governance-rules.yaml
+# edit file: keep ids to retain/update; omit id on new rules; delete entries to remove
+agentia cicd pipeline governance-rules set --yaml=governance-rules.yaml
+```
+
+`set` writes the full document (create/update/delete to match the file), then rewrites the file with stored ids. Full flags, YAML field schema, and examples: [governance-rules-config.md](governance-rules-config.md).
 
 ## Automation Rules
 
@@ -107,4 +124,4 @@ Stages are reusable stage records. Stage connections order those stages inside a
 - Activate/deactivate and open require Salesforce Ids, not names.
 - Delete commands prompt in interactive mode. Use `--yes` only when the user already confirmed the destructive action.
 - Repository setup is a neighboring domain: pipelines can reference `--git-repository-id`, but repository lifecycle commands are under `agentia cicd repository`.
-- Pipeline governance rules: always `get` to a temp file, edit (new rules omit `id`), then `set` that file. Do not invent ids for existing rules or drop ids you intend to keep.
+- Pipeline governance rules: always `get` to a file, edit (new rules omit `id`), then `set` that file. Do not invent ids for existing rules or drop ids you intend to keep.

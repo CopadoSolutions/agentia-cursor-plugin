@@ -58,3 +58,8 @@ agentia cicd job resume <job-execution-id> --json
 - `--output-file` can replace an existing file after Base64 validation. Use an explicitly controlled destination; malformed content leaves an existing target unchanged.
 - Do not use CICD job commands for Robot Framework builds; use the `agentia-testing` skill for CRT run status and logs.
 - Job get/run/resume/pause/kill/log tools expect a Copado `JobExecution__c` Id. Salesforce `AsyncApexJob` Ids (`707…`) and headless work fields (`jobId`, `deploymentJobId`, `promotionJobId`, or a bare `waiting for job id` from a 429) are not valid inputs for those commands.
+
+## Command errors
+
+When a command (or matching MCP tool) fails: prefer a one-shot fix for clear local mistakes (flag syntax, typo in a just-supplied value, missing inferable required flag). Otherwise stop and tell the user the sanitized error details and concrete next actions.
+

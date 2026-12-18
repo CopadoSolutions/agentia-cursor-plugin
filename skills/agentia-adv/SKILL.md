@@ -36,3 +36,8 @@ Use this skill when working with Copado Pipelines Advanced through the Agentia C
 - Treat a nonzero exit from a waited run as failure. JSON errors retain the command transaction ID and failed waited runs include `error.result.job`. Rollback without a backup surfaces `error.code` `no_backup`.
 
 See [references/pipelines-advanced.md](references/pipelines-advanced.md) for command flows and examples.
+
+## Command errors
+
+When a command (or matching MCP tool) fails: prefer a one-shot fix for clear local mistakes (flag syntax, typo in a just-supplied value, missing inferable required flag). Otherwise stop and tell the user the sanitized error details and concrete next actions.
+

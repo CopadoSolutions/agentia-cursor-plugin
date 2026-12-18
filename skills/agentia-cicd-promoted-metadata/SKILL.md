@@ -160,3 +160,8 @@ MCP equivalents use the same camelCase args (`promotionId`, `commitMode`, `field
 - Do not confuse `promotionDate` with deploy-finished time.
 - Do not assume every story commit is included — only **Complete** commits with a SHA appear.
 - Do not use this dataset for write operations (promote, deploy, commit) — it is **read-only**.
+
+## Command errors
+
+When a command (or matching MCP tool) fails: prefer a one-shot fix for clear local mistakes (flag syntax, typo in a just-supplied value, missing inferable required flag). Otherwise stop and tell the user the sanitized error details and concrete next actions.
+

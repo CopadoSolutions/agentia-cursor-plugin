@@ -139,3 +139,8 @@ agentia cicd data dataset-file list <data-commit-id> --json
 - `data template get` and `data template get-detail` serve different audiences: selected graph export versus raw v2 detail.
 - `data template open` is CLI-only; MCP covers data operations but not browser navigation.
 - A data commit can hand off to a CICD JobExecution. Continue with `agentia cicd job ...`, not CRT `agentia testing job ...`.
+
+## Command errors
+
+When a command (or matching MCP tool) fails: prefer a one-shot fix for clear local mistakes (flag syntax, typo in a just-supplied value, missing inferable required flag). Otherwise stop and tell the user the sanitized error details and concrete next actions.
+

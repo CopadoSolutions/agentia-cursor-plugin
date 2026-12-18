@@ -15,7 +15,7 @@ Local project defaults and active work context persist under `.copado/agentia/` 
 | `project list` | Find projects | Filter by `--name`, `--status`, date range, `--mine`, cursor, and page size. |
 | `project get ID` | Inspect one project | Read before updates or destructive actions. |
 | `project create` | Create a project | Supply required naming and scheduling fields from `--help`. |
-| `project update ID` | Sparse project changes | Send only fields the user wants to change. |
+| `project update ID` | Sparse project changes | Send only fields the user wants to change. Pass `""` (or `null` in MCP) to clear non-mandatory fields (`description`, `pipeline`, `status`, `startDate`, `endDate`); `name` is mandatory. |
 | `project delete ID` | Delete a project | Destructive; requires `--yes` in headless or JSON mode. MCP: `confirm: true`. |
 | `project open [ID]` | Open a project in the browser | Defaults to the configured project default. CLI-only. |
 

@@ -42,6 +42,35 @@ agentia cicd environment get <environment-id> --json
 agentia cicd environment auth status <environment-id> --credentialid <credential-id> --json
 ```
 
+## Environment Variables
+
+Environment and variable identifiers accept either an Id or name.
+
+| Command | Use For | Notes |
+| --- | --- | --- |
+| `environment variable list --environment <id-or-name>` | List variables | Returns name, value, scope, Id, and modification date. |
+| `environment variable create --environment <id-or-name> --name <name> --value <value>` | Create a variable | Optional `--scope` is passed through for gateway validation. |
+| `environment variable update --environment <id-or-name> --id <id-or-name>` | Change a variable | Unspecified required fields are preserved. |
+| `environment variable delete --environment <id-or-name> --id <id-or-name> --yes` | Delete a variable | Destructive; confirm before using `--yes`. |
+
+Variable values are not classified as sensitive by this gateway contract and are returned by list/create/update. Do not store credentials in an environment variable unless the Copado configuration explicitly treats it as non-secret.
+
+MCP: `agentia_environment_variable_list`, `agentia_environment_variable_create`, `agentia_environment_variable_update`, `agentia_environment_variable_delete`.
+
+## Environment YAML Replacements
+
+| Command | Use For | Notes |
+| --- | --- | --- |
+| `environment replacement list --environment <id-or-name>` | List replacement documents | Supports cursor pagination. |
+| `environment replacement get --environment <id-or-name> --id <rule-id>` | Read one document | Rule addressing is Id-only. |
+| `environment replacement create --environment <id-or-name> --file <path>` | Create a YAML replacement document | Use `--file -` for stdin; `--value` is also accepted. |
+| `environment replacement update --environment <id-or-name> --id <rule-id> --file <path>` | Replace one document | Exactly one of `--file` and `--value`. |
+| `environment replacement delete --environment <id-or-name> --id <rule-id> --yes` | Delete a document | Destructive; confirm before using `--yes`. |
+
+Prefer `--file` or stdin for multiline YAML. The gateway validates the raw document.
+
+MCP: `agentia_environment_replacement_list`, `agentia_environment_replacement_get`, `agentia_environment_replacement_create`, `agentia_environment_replacement_update`, `agentia_environment_replacement_delete`.
+
 ## Credential Commands
 
 | Command | Use For | Notes |
