@@ -11,7 +11,7 @@ Use this reference for `agentia cicd environment ...`, `agentia cicd environment
 Use a named connection when story lifecycle should stay on the default/production Copado org while function, template, or extension work targets a sandbox.
 
 ```sh
-agentia auth set --cicd "$SANDBOX_KEY" --custom-url https://test.api.copado.com --connection sandbox --kind sandbox
+agentia auth set --cicd "$SANDBOX_KEY" --custom-url https://emea.api.copado.com --connection sandbox --kind sandbox
 agentia cicd function upsert MyFn --file ./fn.json --cicd-connection sandbox
 agentia auth get --cicd --json
 agentia auth unset --connection sandbox --yes
